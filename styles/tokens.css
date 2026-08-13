@@ -1,0 +1,54 @@
+:root {
+  --color-navy: #0b1f3a;
+  --color-midnight: #061428;
+  --color-indigo: #2c4a7c;
+  --color-indigo-hover: #243e68;
+  --color-royal: #3d5a80;
+  --color-soft: #8ba3c7;
+  --color-ice: #f4f7fb;
+  --color-white: #ffffff;
+  --color-charcoal: #1a1f26;
+  --color-slate: #4a5568;
+  --color-silver: #d4d8de;
+  --color-mist: #e8eef5;
+  --color-success: #2f6f5e;
+  --color-danger: #8f3a3a;
+  --color-warning: #8a6a2f;
+  --focus-ring: 0 0 0 2px var(--color-white), 0 0 0 4px var(--color-indigo);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  color: var(--color-charcoal);
+  background: var(--color-white);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-indigo) 22%, white);
+  color: var(--color-navy);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
