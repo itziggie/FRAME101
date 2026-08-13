@@ -89,7 +89,7 @@ type CreativeSeed = {
   faqs?: { question: string; answer: string }[];
 };
 
-function profile(seed: CreativeSeed, index: number): CreativeProfile {
+function profile(seed: CreativeSeed): CreativeProfile {
   return {
     id: `cre_${seed.slug}`,
     userId: seed.userId,
@@ -406,7 +406,7 @@ const packageBlueprints: Record<string, { name: string; minutes: number; price: 
 };
 
 export function createSeedState(): AppState {
-  const creatives = creativeSeeds.map(profile);
+  const creatives = creativeSeeds.map((seed) => profile(seed));
 
   const services = creatives.flatMap((creative) => {
     const primary = creative.categoryIds[0];

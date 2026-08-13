@@ -10,3 +10,4 @@ dist
 data/app-data.json
 data/uploads
 next-env.d.ts
+tsconfig.tsbuildinfo

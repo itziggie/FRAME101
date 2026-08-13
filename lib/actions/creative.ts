@@ -144,7 +144,8 @@ export async function addAvailabilityBlockAction(formData: FormData): Promise<vo
   revalidatePath("/create/availability");
 }
 
-export async function submitForReviewAction(_formData?: FormData): Promise<void> {
+export async function submitForReviewAction(formData: FormData): Promise<void> {
+  void formData;
   const { creative } = await requireCreative();
   const { getState } = await import("@/lib/db/store");
   const state = getState();
