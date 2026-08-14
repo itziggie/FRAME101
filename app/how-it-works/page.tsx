@@ -2,7 +2,10 @@ import { PublicShell } from "@/components/marketing/public-shell";
 import { Button } from "@/components/ui/button";
 import { Container, Section } from "@/components/ui/container";
 
-export const metadata = { title: "How it works" };
+export const metadata = {
+  title: "How it works",
+  description: "Search, request a booking, message, and leave a verified review. Frame does not collect payment yet.",
+};
 
 export default function HowItWorksPage() {
   return (

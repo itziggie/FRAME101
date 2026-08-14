@@ -1,10 +1,12 @@
 import { PublicShell } from "@/components/marketing/public-shell";
-import { Button } from "@/components/ui/button";
+import { SignupForm } from "@/components/auth/auth-forms";
 import { Container } from "@/components/ui/container";
-import { Field, Input, Select } from "@/components/ui/field";
-import { signupAction } from "@/lib/auth/actions";
+import Link from "next/link";
 
-export const metadata = { title: "Sign up" };
+export const metadata = {
+  title: "Sign up",
+  description: "Create a Frame account to hire photographers and videographers, or join as a creative.",
+};
 
 export default async function SignupPage({
   searchParams,
@@ -14,27 +16,16 @@ export default async function SignupPage({
   const { intent } = await searchParams;
   return (
     <PublicShell>
-      <Container narrow className="py-20">
+      <Container narrow className="py-12 md:py-20">
         <h1 className="font-display text-4xl text-navy">Create an account</h1>
-        <form action={signupAction} className="mt-8 space-y-4">
-          <Field label="Full name">
-            <Input name="fullName" required />
-          </Field>
-          <Field label="Email">
-            <Input name="email" type="email" required />
-          </Field>
-          <Field label="Password">
-            <Input name="password" type="password" minLength={8} required />
-          </Field>
-          <Field label="I am here to">
-            <Select name="intent" defaultValue={intent === "creative" ? "creative" : "customer"}>
-              <option value="customer">Hire a creative</option>
-              <option value="creative">Offer my services</option>
-              <option value="both">Both</option>
-            </Select>
-          </Field>
-          <Button type="submit">Sign up</Button>
-        </form>
+        <p className="mt-3 text-slate">Join Frame to hire a creative, or to offer your own work.</p>
+        <SignupForm intent={intent} />
+        <p className="mt-6 text-[14px] text-slate">
+          Already have an account?{" "}
+          <Link href="/login" className="text-navy underline-offset-4 hover:underline">
+            Log in
+          </Link>
+        </p>
       </Container>
     </PublicShell>
   );

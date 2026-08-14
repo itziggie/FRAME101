@@ -22,27 +22,38 @@ export default async function HomePage() {
 
   return (
     <PublicShell overlayHeader>
-      <section className="relative min-h-[88vh] text-white">
+      <section className="relative min-h-[100svh] text-white md:min-h-[88vh]">
         <Image src={hero} alt="A wedding photographed in natural light" fill priority className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-midnight/80 via-midnight/50 to-midnight/20" />
-        <Container className="relative flex min-h-[88vh] flex-col justify-end pb-16 pt-32 md:pb-20">
+        <div className="absolute inset-0 bg-gradient-to-t from-midnight/85 via-midnight/45 to-midnight/25 md:bg-gradient-to-r md:from-midnight/80 md:via-midnight/50 md:to-midnight/20" />
+        <Container className="relative flex min-h-[100svh] flex-col justify-end pb-8 pt-28 md:min-h-[88vh] md:pb-20 md:pt-32">
           <p className="text-[12px] uppercase tracking-[0.18em] text-soft">A curated marketplace</p>
-          <h1 className="mt-4 max-w-3xl font-display text-[40px] leading-[1.1] md:text-[64px] md:leading-[1.05]">
-            Find the perfect photographer or videographer for your moment.
+          <h1 className="mt-3 max-w-3xl font-display text-[34px] leading-[1.12] md:mt-4 md:text-[64px] md:leading-[1.05]">
+            Find the right creative for your moment.
           </h1>
-          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-white/80">
-            Discover talented creatives, explore their work, compare packages, and book with confidence.
+          <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-white/80 md:mt-5 md:text-[17px]">
+            Photographers and videographers in Egypt — portfolios first, packages in the open, bookings you can trust.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/search" variant="inverse">
+          <div className="mt-6 flex flex-wrap gap-3 md:mt-8">
+            <Button href="/search" variant="inverse" className="min-h-12">
               Find a Creative
             </Button>
-            <Button href="/become-a-creative" variant="inverseOutline">
+            <Button href="/become-a-creative" variant="inverseOutline" className="min-h-12">
               Join as a Creative
             </Button>
           </div>
-          <div className="mt-10 max-w-5xl">
+          <div className="mt-8 md:mt-10">
             <SearchForm categories={categories} locations={locations} />
+          </div>
+          <div className="-mx-5 mt-6 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:mt-8 md:flex-wrap md:overflow-visible md:px-0">
+            {categories.slice(0, 9).map((category) => (
+              <Link
+                key={category.id}
+                href={`/categories/${category.slug}`}
+                className="inline-flex min-h-11 shrink-0 items-center border border-white/25 bg-white/10 px-4 text-[13px] text-white backdrop-blur-sm"
+              >
+                {category.name}
+              </Link>
+            ))}
           </div>
         </Container>
       </section>
@@ -54,7 +65,7 @@ export default async function HomePage() {
             {[
               ["Verified talent", "Identity, portfolio, and completed work — shown quietly, not as a sticker wall."],
               ["Packages, not mystery rates", "See what a sitting actually includes before you write."],
-              ["The booking stays on Frame", "Request, accept, message, and review in one thread."],
+              ["The booking stays on Frame", "Request, accept, message, and review in one thread. Payments are not collected yet."],
             ].map(([title, body]) => (
               <div key={title}>
                 <h2 className="font-display text-2xl text-navy">{title}</h2>
@@ -72,11 +83,11 @@ export default async function HomePage() {
               <p className="text-[12px] uppercase tracking-[0.16em] text-slate">Featured</p>
               <h2 className="mt-2 font-display text-3xl text-navy md:text-4xl">Creatives we would hire</h2>
             </div>
-            <Link href="/search" className="hidden text-[14px] text-indigo md:inline">
+            <Link href="/search" className="hidden min-h-11 items-center text-[14px] text-indigo md:inline-flex">
               View all
             </Link>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
             {featured.map((creative) => (
               <CreativeCard
                 key={creative.id}
@@ -86,6 +97,9 @@ export default async function HomePage() {
               />
             ))}
           </div>
+          <Link href="/search" className="mt-8 inline-flex min-h-11 items-center text-[14px] text-indigo md:hidden">
+            View all creatives
+          </Link>
         </Container>
       </Section>
 

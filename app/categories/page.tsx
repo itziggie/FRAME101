@@ -4,7 +4,10 @@ import { PublicShell } from "@/components/marketing/public-shell";
 import { Container } from "@/components/ui/container";
 import { getCategories } from "@/lib/db/queries";
 
-export const metadata = { title: "Categories" };
+export const metadata = {
+  title: "Categories",
+  description: "Browse Frame by wedding, portrait, fashion, corporate, product, video, real estate, and more.",
+};
 
 export default function CategoriesPage() {
   const categories = getCategories();

@@ -15,14 +15,14 @@ export function CreativeCard({
   signedIn?: boolean;
 }) {
   return (
-    <article className="group flex h-full flex-col border border-silver bg-white">
-      <div className="relative aspect-[4/5] overflow-hidden">
+    <article className="group flex h-full flex-col bg-white">
+      <Link href={`/creatives/${creative.slug}`} className="relative aspect-[4/5] overflow-hidden">
         <Image
           src={creative.coverImageUrl}
-          alt={creative.displayName}
+          alt={`${creative.displayName} — ${creative.specialty} in ${creative.locationName}`}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-          className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
         <div className="absolute right-3 top-3">
           <SaveButton creativeId={creative.id} saved={saved} signedIn={signedIn} />
@@ -32,25 +32,18 @@ export function CreativeCard({
             Featured
           </span>
         ) : null}
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start gap-3">
-          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-mist">
-            {creative.profilePhotoUrl ? (
-              <Image src={creative.profilePhotoUrl} alt="" fill className="object-cover" />
-            ) : null}
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-[22px] leading-tight text-navy">{creative.displayName}</h3>
-              {creative.verified ? <VerifiedBadge /> : null}
-            </div>
-            <p className="mt-1 text-[13px] text-slate">
-              {creative.locationName} · {creative.specialty}
-            </p>
-          </div>
+      </Link>
+      <div className="flex flex-1 flex-col py-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-display text-[22px] leading-tight text-navy">
+            <Link href={`/creatives/${creative.slug}`}>{creative.displayName}</Link>
+          </h3>
+          {creative.verified ? <VerifiedBadge /> : null}
         </div>
-        <div className="mt-4 flex items-baseline justify-between gap-4 text-[14px]">
+        <p className="mt-1 text-[13px] text-slate">
+          {creative.specialty} · {creative.locationName}
+        </p>
+        <div className="mt-3 flex items-baseline justify-between gap-4 text-[14px]">
           <p className="text-slate">
             {creative.ratingCount > 0 ? (
               <>
@@ -62,13 +55,6 @@ export function CreativeCard({
           </p>
           <p className="tabular text-navy">From {formatMoney(creative.startingPriceAmount, creative.currency)}</p>
         </div>
-        <p className="mt-3 line-clamp-2 text-[14px] leading-relaxed text-slate">{creative.about}</p>
-        <Link
-          href={`/creatives/${creative.slug}`}
-          className="mt-5 inline-flex min-h-11 items-center justify-center border border-silver text-[14px] text-navy transition-colors hover:border-navy"
-        >
-          View Profile
-        </Link>
       </div>
     </article>
   );

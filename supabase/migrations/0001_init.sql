@@ -9,8 +9,8 @@ create table if not exists public.users (
   avatar_url text,
   phone text,
   email_verified_at timestamptz,
-  locale text not null default 'en-GB',
-  timezone text not null default 'Europe/London',
+  locale text not null default 'en-EG',
+  timezone text not null default 'Africa/Cairo',
   status text not null default 'active',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -38,7 +38,7 @@ create table if not exists public.locations (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   name text not null,
-  country_code char(2) not null default 'GB',
+  country_code char(2) not null default 'EG',
   is_active boolean not null default true
 );
 
@@ -58,7 +58,7 @@ create table if not exists public.creative_profiles (
   drone_available boolean not null default false,
   years_experience int,
   starting_price_amount bigint,
-  currency char(3) not null default 'GBP',
+  currency char(3) not null default 'EGP',
   completed_bookings_count int not null default 0,
   rating_avg numeric(3,2),
   rating_count int not null default 0,
@@ -75,7 +75,7 @@ create table if not exists public.packages (
   name text not null,
   duration_minutes int,
   price_amount bigint not null,
-  currency char(3) not null default 'GBP',
+  currency char(3) not null default 'EGP',
   delivery_days int,
   is_active boolean not null default true
 );

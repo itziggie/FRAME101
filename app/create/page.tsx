@@ -19,7 +19,7 @@ export default async function CreateHome() {
   return (
     <div>
       <h1 className="font-display text-4xl text-navy">{creative.displayName}</h1>
-      <p className="mt-2 text-slate">Status: {creative.status.replace("_", " ")}</p>
+      <p className="mt-2 text-slate">Status: {creative.status.replaceAll("_", " ")}</p>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         <div className="border border-silver bg-white p-5">
           <p className="font-display text-3xl text-navy">{items}</p>

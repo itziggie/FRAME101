@@ -4,11 +4,18 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { clearSessionCookie, setSessionCookie } from "@/lib/auth/session";
+import { market } from "@/lib/config/market";
 import { getUserByEmail, toSession } from "@/lib/db/queries";
 import { mutate } from "@/lib/db/store";
 import { nowIso, slugify, uid } from "@/lib/utils";
 import { analytics } from "@/lib/analytics/port";
 import type { Role } from "@/lib/types";
+
+export type AuthState = {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  ok?: boolean;
+};
 
 const signupSchema = z.object({
   fullName: z.string().min(2),
@@ -23,17 +30,23 @@ const loginSchema = z.object({
   next: z.string().optional(),
 });
 
-export async function signupAction(formData: FormData): Promise<void> {
+function safeNext(path?: string) {
+  return path && path.startsWith("/") && !path.startsWith("//") ? path : null;
+}
+
+export async function signupAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = signupSchema.safeParse({
     fullName: formData.get("fullName"),
     email: formData.get("email"),
     password: formData.get("password"),
     intent: formData.get("intent") ?? "customer",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    return { error: "Please complete all fields. Password must be at least 8 characters." };
+  }
 
   if (getUserByEmail(parsed.data.email)) {
-    return;
+    return { error: "An account with that email already exists." };
   }
 
   const roles: Role[] =
@@ -50,8 +63,8 @@ export async function signupAction(formData: FormData): Promise<void> {
       passwordHash: hashPassword(parsed.data.password),
       fullName: parsed.data.fullName,
       emailVerifiedAt: nowIso(),
-      locale: "en-GB",
-      timezone: "Europe/London",
+      locale: market.locale,
+      timezone: market.timezone,
       status: "active" as const,
       roles: [...roles],
       createdAt: nowIso(),
@@ -64,9 +77,8 @@ export async function signupAction(formData: FormData): Promise<void> {
       while (state.creatives.some((c) => c.slug === slug)) {
         slug = `${slugBase}-${n++}`;
       }
-      const creativeId = uid("cre");
       state.creatives.push({
-        id: creativeId,
+        id: uid("cre"),
         userId: created.id,
         slug,
         displayName: parsed.data.fullName,
@@ -75,14 +87,14 @@ export async function signupAction(formData: FormData): Promise<void> {
         profilePhotoUrl: "",
         heroMediaUrl: "",
         heroMediaType: "image",
-        primaryLocationId: state.locations[0]?.id ?? "loc_london",
+        primaryLocationId: state.locations[0]?.id ?? "loc_cairo",
         travelRadiusKm: 40,
         travels: true,
         studioAvailable: false,
         droneAvailable: false,
         yearsExperience: 1,
         startingPriceAmount: 0,
-        currency: "GBP",
+        currency: market.currency,
         responseRate: 0,
         avgResponseMinutes: 0,
         completedBookingsCount: 0,
@@ -104,27 +116,30 @@ export async function signupAction(formData: FormData): Promise<void> {
 
   analytics.track({ name: "signup_completed", props: { role: parsed.data.intent } });
   await setSessionCookie(toSession(user));
-  redirect(roles.includes("creative") && !roles.includes("customer") ? "/create" : "/studio");
+  redirect(roles.includes("creative") ? "/create" : "/studio");
 }
 
-export async function loginAction(formData: FormData): Promise<void> {
+export async function loginAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
     next: formData.get("next"),
   });
-  if (!parsed.success) return;
+  if (!parsed.success) return { error: "Enter a valid email and password." };
 
   const user = getUserByEmail(parsed.data.email);
-  if (!user || user.status !== "active" || !verifyPassword(parsed.data.password, user.passwordHash)) {
-    return;
+  if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
+    return { error: "Those details do not match an account." };
+  }
+  if (user.status !== "active") {
+    return { error: "This account has been disabled. Contact Frame if you need it restored." };
   }
 
   await setSessionCookie(toSession(user));
-  const next = parsed.data.next?.startsWith("/") ? parsed.data.next : null;
+  const next = safeNext(parsed.data.next);
   if (next) redirect(next);
   if (user.roles.includes("admin")) redirect("/admin");
-  if (user.roles.includes("creative") && !user.roles.includes("customer")) redirect("/create");
+  if (user.roles.includes("creative")) redirect("/create");
   redirect("/studio");
 }
 
@@ -133,13 +148,13 @@ export async function logoutAction() {
   redirect("/");
 }
 
-export async function updateSettingsAction(formData: FormData): Promise<void> {
+export async function updateSettingsAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const fullName = String(formData.get("fullName") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
-  if (fullName.length < 2) return;
+  if (fullName.length < 2) return { error: "Name is too short." };
   const { readSession } = await import("@/lib/auth/session");
   const session = await readSession();
-  if (!session) return;
+  if (!session) return { error: "Please sign in again." };
 
   const user = mutate((state) => {
     const row = state.users.find((u) => u.id === session.id);
@@ -148,6 +163,7 @@ export async function updateSettingsAction(formData: FormData): Promise<void> {
     if (email) row.email = email.toLowerCase();
     return row;
   });
-  if (!user) return;
+  if (!user) return { error: "Account not found." };
   await setSessionCookie(toSession(user));
+  return { ok: true };
 }

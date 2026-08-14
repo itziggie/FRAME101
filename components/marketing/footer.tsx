@@ -7,7 +7,8 @@ const columns = [
     links: [
       ["Find a Creative", "/search"],
       ["Categories", "/categories"],
-      ["London", "/locations/london"],
+      ["Cairo", "/locations/cairo"],
+      ["Alexandria", "/locations/alexandria"],
       ["How it works", "/how-it-works"],
     ],
   },
@@ -52,7 +53,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-[14px]">
               {column.links.map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="text-white/80 hover:text-white">
+                  <Link href={href} className="inline-flex min-h-11 items-center text-white/80 hover:text-white md:min-h-0">
                     {label}
                   </Link>
                 </li>
@@ -62,7 +63,7 @@ export function Footer() {
         ))}
       </Container>
       <Container className="border-t border-white/10 py-6 text-[13px] text-soft">
-        © {new Date().getFullYear()} Frame. A curated marketplace for photographers and videographers.
+        © {new Date().getFullYear()} Frame. Prices in Egyptian pounds (EGP). Payments are not collected.
       </Container>
     </footer>
   );

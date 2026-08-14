@@ -58,7 +58,7 @@ export function Header({
                 </Link>
               )}
               <form action={logoutAction}>
-                <button className="text-[14px] text-current/80" type="submit">
+                <button className="inline-flex min-h-11 items-center text-[14px] text-current/80" type="submit">
                   Log out
                 </button>
               </form>

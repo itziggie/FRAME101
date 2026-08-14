@@ -9,7 +9,10 @@ import { favoriteIdsFor, getCategories, getLocations, searchCreatives } from "@/
 import { parseSearchParams } from "@/lib/search-params";
 import { analytics } from "@/lib/analytics/port";
 
-export const metadata = { title: "Search" };
+export const metadata = {
+  title: "Find a Creative",
+  description: "Search photographers and videographers in Egypt by category, city, and date. Packages shown in EGP.",
+};
 
 export default async function SearchPage({
   searchParams,

@@ -23,7 +23,7 @@ export default function BecomePage() {
         <Container className="grid gap-10 md:grid-cols-3">
           {[
             ["Portfolio first", "Collections, not a grid of thumbnails fighting a sidebar."],
-            ["You set the price", "Packages you write. No suggested £20 starting rate."],
+            ["You set the price", "Packages you write. No suggested EGP 200 starting rate."],
             ["Curated search", "You go live after review. Customers see fewer, better people."],
           ].map(([title, body]) => (
             <div key={title}>

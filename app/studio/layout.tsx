@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { StudioShell } from "@/components/studio/studio-shell";
 import { readSession } from "@/lib/auth/session";
 
+export const metadata = { title: "Studio", robots: { index: false, follow: false } };
+
 const nav = [
   { href: "/studio", label: "Overview" },
   { href: "/studio/bookings", label: "Bookings" },
@@ -15,7 +17,7 @@ export default async function StudioLayout({ children }: { children: React.React
   const user = await readSession();
   if (!user) redirect("/login?next=/studio");
   return (
-    <StudioShell user={user} title="Customer studio" nav={nav}>
+    <StudioShell user={user} title="Customer studio" nav={nav} context="customer">
       {children}
     </StudioShell>
   );

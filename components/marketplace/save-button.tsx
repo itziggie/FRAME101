@@ -34,7 +34,7 @@ export function SaveButton({
           setOn(next);
         });
       }}
-      className="grid h-9 w-9 place-items-center bg-white/90 text-navy"
+      className="grid h-11 w-11 place-items-center bg-white/90 text-navy"
     >
       <Heart className={cn("h-4 w-4", on && "fill-navy")} strokeWidth={1.5} />
     </button>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { readSession } from "@/lib/auth/session";
 import { getCreativeByUserId } from "@/lib/db/queries";
 import { mutate } from "@/lib/db/store";
+import { market } from "@/lib/config/market";
 import { nowIso, uid } from "@/lib/utils";
 
 async function requireCreative() {
@@ -47,8 +48,8 @@ export async function savePackageAction(formData: FormData): Promise<void> {
   const { creative } = await requireCreative();
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
-  const pricePounds = Number(formData.get("price") ?? 0);
-  if (!name || !pricePounds) return;
+  const priceMajor = Number(formData.get("price") ?? 0);
+  if (!name || !priceMajor) return;
 
   mutate((state) => {
     let service = state.services.find((s) => s.creativeId === creative.id);
@@ -74,8 +75,8 @@ export async function savePackageAction(formData: FormData): Promise<void> {
       name,
       description: String(formData.get("description") ?? ""),
       durationMinutes: Number(formData.get("durationMinutes") ?? 120),
-      priceAmount: Math.round(pricePounds * 100),
-      currency: "GBP",
+      priceAmount: Math.round(priceMajor * 100),
+      currency: market.currency,
       deliveryDays: Number(formData.get("deliveryDays") ?? 7),
       inclusions,
       isActive: true,

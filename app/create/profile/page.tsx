@@ -1,6 +1,6 @@
 import { saveProfileAction } from "@/lib/actions/creative";
-import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { readSession } from "@/lib/auth/session";
 import { getCategories, getCreativeByUserId, getLocations } from "@/lib/db/queries";
 
@@ -77,7 +77,7 @@ export default async function ProfileEditorPage() {
         <Field label="Delivery note">
           <Textarea name="deliveryNote" defaultValue={creative.deliveryNote} />
         </Field>
-        <Button type="submit">Save profile</Button>
+        <SubmitButton>Save profile</SubmitButton>
       </form>
     </div>
   );

@@ -21,7 +21,10 @@ import {
   toggleFavorite,
 } from "@/lib/db/queries";
 import { mutate } from "@/lib/db/store";
+import { market } from "@/lib/config/market";
 import { nowIso, uid } from "@/lib/utils";
+
+export type FormState = { error?: string };
 
 export async function toggleFavoriteAction(creativeId: string) {
   const session = await readSession();
@@ -43,7 +46,7 @@ const bookingSchema = z.object({
   requirements: z.string().optional(),
 });
 
-export async function requestBookingAction(formData: FormData): Promise<void> {
+export async function requestBookingAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await readSession();
   if (!session) redirect(`/login?next=/creatives/${formData.get("slug")}`);
 
@@ -56,14 +59,20 @@ export async function requestBookingAction(formData: FormData): Promise<void> {
     venueAddress: formData.get("venueAddress"),
     requirements: formData.get("requirements"),
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    return { error: "Please choose a package, date, time, and location for this request." };
+  }
 
   const creative = getCreativeBySlug(parsed.data.slug);
-  if (!creative || creative.status !== "live") return;
-  if (creative.userId === session.id) return;
+  if (!creative || creative.status !== "live") {
+    return { error: "This creative is not available to book right now." };
+  }
+  if (creative.userId === session.id) {
+    return { error: "You cannot request a booking with your own profile." };
+  }
 
   const pkg = mutate((state) => state.packages.find((p) => p.id === parsed.data.packageId && p.creativeId === creative.id));
-  if (!pkg) return;
+  if (!pkg) return { error: "That package is no longer available." };
 
   const duplicate = mutate((state) =>
     state.bookings.find(
@@ -74,7 +83,9 @@ export async function requestBookingAction(formData: FormData): Promise<void> {
         b.status === "requested",
     ),
   );
-  if (duplicate) return;
+  if (duplicate) {
+    return { error: "You already have an open request with this creative on that date." };
+  }
 
   const booking = mutate((state) => {
     const row = {
@@ -87,7 +98,7 @@ export async function requestBookingAction(formData: FormData): Promise<void> {
       scheduledDate: parsed.data.scheduledDate,
       startTime: parsed.data.startTime,
       durationMinutes: pkg.durationMinutes,
-      timezone: "Europe/London",
+      timezone: market.timezone,
       venueName: parsed.data.venueName,
       venueAddress: parsed.data.venueAddress ?? "",
       requirements: parsed.data.requirements ?? "",

@@ -14,37 +14,60 @@ export function MobileNav({ user, overlay }: { user: SessionUser | null; overlay
       <button
         type="button"
         aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="p-2"
+        className={`grid h-11 w-11 place-items-center ${overlay && !open ? "text-white" : "text-navy"}`}
       >
         {open ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
       </button>
       {open ? (
-        <div className="absolute inset-x-0 top-16 border-b border-silver bg-white px-5 py-6 text-charcoal shadow-hairline">
-          <div className="flex flex-col gap-4 text-[15px]">
-            <Link href="/search" onClick={() => setOpen(false)}>Find a Creative</Link>
-            <Link href="/categories" onClick={() => setOpen(false)}>Categories</Link>
-            <Link href="/how-it-works" onClick={() => setOpen(false)}>How it works</Link>
-            <Link href="/become-a-creative" onClick={() => setOpen(false)}>Become a Creative</Link>
+        <div className="absolute inset-x-0 top-16 z-40 border-b border-silver bg-white px-5 py-6 text-charcoal shadow-hairline">
+          <div className="flex flex-col text-[15px]">
+            <Link href="/search" className="flex min-h-11 items-center" onClick={() => setOpen(false)}>
+              Find a Creative
+            </Link>
+            <Link href="/categories" className="flex min-h-11 items-center" onClick={() => setOpen(false)}>
+              Categories
+            </Link>
+            <Link href="/how-it-works" className="flex min-h-11 items-center" onClick={() => setOpen(false)}>
+              How it works
+            </Link>
+            <Link href="/become-a-creative" className="flex min-h-11 items-center" onClick={() => setOpen(false)}>
+              Become a Creative
+            </Link>
             {user ? (
               <>
-                <Link href={user.roles.includes("creative") ? "/create" : "/studio"} onClick={() => setOpen(false)}>
+                {user.roles.includes("admin") ? (
+                  <Link href="/admin" className="flex min-h-11 items-center" onClick={() => setOpen(false)}>
+                    Admin
+                  </Link>
+                ) : null}
+                <Link
+                  href={user.roles.includes("creative") ? "/create" : "/studio"}
+                  className="flex min-h-11 items-center"
+                  onClick={() => setOpen(false)}
+                >
                   Studio
                 </Link>
                 <form action={logoutAction}>
-                  <button type="submit">Log out</button>
+                  <button type="submit" className="flex min-h-11 items-center">
+                    Log out
+                  </button>
                 </form>
               </>
             ) : (
               <>
-                <Link href="/login" onClick={() => setOpen(false)}>Log in</Link>
-                <Link href="/signup" onClick={() => setOpen(false)}>Sign up</Link>
+                <Link href="/login" className="flex min-h-11 items-center" onClick={() => setOpen(false)}>
+                  Log in
+                </Link>
+                <Link href="/signup" className="flex min-h-11 items-center" onClick={() => setOpen(false)}>
+                  Sign up
+                </Link>
               </>
             )}
           </div>
         </div>
       ) : null}
-      {overlay ? null : null}
     </div>
   );
 }

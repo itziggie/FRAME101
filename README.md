@@ -21,7 +21,7 @@ pnpm build
 
 ## Demo accounts
 
-Password for all seeded users: `Frame123!`
+Password for all seeded users (local/development only; not shown in the production login UI): `Frame123!`
 
 | Email | Role |
 | --- | --- |
@@ -29,6 +29,10 @@ Password for all seeded users: `Frame123!`
 | sofia@frame.test | Creative (live wedding photographer) |
 | admin@frame.test | Admin |
 | newcreative@frame.test | Creative pending review |
+
+## Market
+
+Launch market is **Egypt**. User-facing prices use **EGP** via `lib/config/market.ts` (for example `EGP 2,500`). Payments are **not** collected.
 
 ## What is in this MVP
 

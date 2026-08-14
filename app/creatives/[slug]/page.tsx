@@ -8,18 +8,26 @@ import { SaveButton } from "@/components/marketplace/save-button";
 import { Badge, VerifiedBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { EmptyState } from "@/components/ui/empty";
 import { readSession } from "@/lib/auth/session";
 import { favoriteIdsFor, getProfileBundle } from "@/lib/db/queries";
-import { formatMoney } from "@/lib/utils";
+import { formatDate, formatMoney } from "@/lib/utils";
 import type { Metadata } from "next";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const bundle = getProfileBundle(slug);
   if (!bundle || bundle.creative.status !== "live") return { title: "Creative" };
+  const { creative, location } = bundle;
+  const description = `${creative.headline} Based in ${location?.name ?? "Egypt"}. From ${formatMoney(creative.startingPriceAmount, creative.currency)}.`;
   return {
-    title: bundle.creative.displayName,
-    description: bundle.creative.headline,
+    title: `${creative.displayName} — ${creative.headline}`,
+    description,
+    openGraph: {
+      title: creative.displayName,
+      description,
+      images: creative.heroMediaUrl ? [{ url: creative.heroMediaUrl }] : undefined,
+    },
   };
 }
 
@@ -30,34 +38,35 @@ export default async function CreativeProfilePage({ params }: { params: Promise<
   const session = await readSession();
   const saved = session ? favoriteIdsFor(session.id).has(bundle.creative.id) : false;
   const { creative, location, packages, items, reviews, blocks, verifications } = bundle;
+  const loginNext = `/login?next=/creatives/${creative.slug}`;
 
   return (
     <PublicShell>
-      <div className="relative h-[56vh] min-h-[360px] md:h-[70vh]">
-        <Image src={creative.heroMediaUrl} alt={creative.displayName} fill priority className="object-cover" />
+      <div className="relative h-[48vh] min-h-[280px] md:h-[70vh] md:min-h-[360px]">
+        <Image src={creative.heroMediaUrl} alt={`${creative.displayName} portfolio`} fill priority className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-midnight/70 to-transparent" />
       </div>
-      <Container className="relative -mt-20 pb-24 md:-mt-16">
+      <Container className="relative -mt-16 pb-32 md:-mt-16 md:pb-24 lg:pb-24">
         <div className="grid gap-12 lg:grid-cols-[1fr_360px]">
-          <div>
-            <div className="flex items-end gap-5">
-              <div className="relative h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-mist">
+          <div className="min-w-0">
+            <div className="flex items-end gap-4 md:gap-5">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-4 border-white bg-mist md:h-24 md:w-24">
                 {creative.profilePhotoUrl ? (
                   <Image src={creative.profilePhotoUrl} alt="" fill className="object-cover" />
                 ) : null}
               </div>
-              <div className="pb-1">
+              <div className="min-w-0 pb-1">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="font-display text-4xl text-navy md:text-5xl">{creative.displayName}</h1>
+                  <h1 className="font-display text-3xl text-navy md:text-5xl">{creative.displayName}</h1>
                   {verifications.length ? <VerifiedBadge /> : null}
                 </div>
-                <p className="mt-2 text-slate">
+                <p className="mt-2 text-[15px] text-slate md:text-base">
                   {location?.name} · {creative.headline}
                 </p>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-6 border-y border-silver py-5 text-[14px] text-slate">
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-silver py-5 text-[14px] text-slate">
               <span>{creative.yearsExperience} years</span>
               <span>{creative.completedBookingsCount} bookings</span>
               <span>{creative.ratingCount ? `★ ${creative.ratingAvg.toFixed(1)} (${creative.ratingCount})` : "New"}</span>
@@ -65,22 +74,22 @@ export default async function CreativeProfilePage({ params }: { params: Promise<
               <SaveButton creativeId={creative.id} saved={saved} signedIn={Boolean(session)} />
             </div>
 
-            <nav className="mt-8 flex flex-wrap gap-5 text-[14px] text-slate">
-              <a href="#work">Work</a>
-              <a href="#about">About</a>
-              <a href="#packages">Packages</a>
-              <a href="#availability">Availability</a>
-              <a href="#reviews">Reviews</a>
+            <nav className="mt-8 flex gap-5 overflow-x-auto text-[14px] text-slate" aria-label="On this profile">
+              <a href="#work" className="inline-flex min-h-11 shrink-0 items-center">Work</a>
+              <a href="#about" className="inline-flex min-h-11 shrink-0 items-center">About</a>
+              <a href="#packages" className="inline-flex min-h-11 shrink-0 items-center">Packages</a>
+              <a href="#availability" className="inline-flex min-h-11 shrink-0 items-center">Availability</a>
+              <a href="#reviews" className="inline-flex min-h-11 shrink-0 items-center">Reviews</a>
             </nav>
 
-            <section id="work" className="mt-12">
+            <section id="work" className="mt-12 scroll-mt-24">
               <h2 className="font-display text-3xl text-navy">Work</h2>
               <div className="mt-6">
-                <PortfolioGrid items={items} />
+                {items.length ? <PortfolioGrid items={items} /> : <p className="text-slate">Portfolio coming soon.</p>}
               </div>
             </section>
 
-            <section id="about" className="mt-16 max-w-2xl">
+            <section id="about" className="mt-16 max-w-2xl scroll-mt-24">
               <h2 className="font-display text-3xl text-navy">About</h2>
               <p className="mt-4 text-[17px] leading-relaxed text-slate">{creative.about}</p>
               {creative.equipment.length ? (
@@ -111,12 +120,12 @@ export default async function CreativeProfilePage({ params }: { params: Promise<
               </div>
             </section>
 
-            <section id="packages" className="mt-16">
+            <section id="packages" className="mt-16 scroll-mt-24">
               <h2 className="font-display text-3xl text-navy">Packages</h2>
               <div className="mt-6 grid gap-4">
                 {packages.map((pkg) => (
-                  <div key={pkg.id} className="border border-silver p-6">
-                    <div className="flex items-baseline justify-between gap-4">
+                  <div key={pkg.id} className="border border-silver p-5 md:p-6">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
                       <h3 className="font-display text-2xl text-navy">{pkg.name}</h3>
                       <p className="tabular text-xl text-navy">{formatMoney(pkg.priceAmount, pkg.currency)}</p>
                     </div>
@@ -133,7 +142,7 @@ export default async function CreativeProfilePage({ params }: { params: Promise<
               </div>
             </section>
 
-            <section id="availability" className="mt-16">
+            <section id="availability" className="mt-16 scroll-mt-24">
               <h2 className="font-display text-3xl text-navy">Availability</h2>
               <p className="mt-3 text-slate">
                 Typically weekdays. Held or unavailable dates:{" "}
@@ -141,15 +150,17 @@ export default async function CreativeProfilePage({ params }: { params: Promise<
               </p>
             </section>
 
-            <section id="reviews" className="mt-16">
+            <section id="reviews" className="mt-16 scroll-mt-24">
               <h2 className="font-display text-3xl text-navy">Reviews</h2>
               <div className="mt-6 space-y-8">
-                {reviews.length === 0 ? <p className="text-slate">No verified reviews yet.</p> : null}
+                {reviews.length === 0 ? (
+                  <EmptyState title="No verified reviews yet" body="Reviews appear after a completed booking on Frame." />
+                ) : null}
                 {reviews.map((review) => (
                   <article key={review.id} className="border-t border-silver pt-6">
                     <p className="font-display text-2xl leading-snug text-navy">“{review.body}”</p>
                     <p className="mt-3 text-[13px] text-slate">
-                      ★ {review.overall}.0 · Verified booking · {new Date(review.createdAt).toLocaleDateString("en-GB")}
+                      ★ {review.overall}.0 · Verified booking · {formatDate(review.createdAt)}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Badge>Quality {review.quality}</Badge>
@@ -165,8 +176,8 @@ export default async function CreativeProfilePage({ params }: { params: Promise<
             </section>
           </div>
 
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="border border-silver bg-white p-6">
+          <aside id="book" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
+            <div className="border border-silver bg-white p-5 md:p-6">
               <p className="text-[13px] text-slate">From</p>
               <p className="tabular font-display text-3xl text-navy">
                 {formatMoney(creative.startingPriceAmount, creative.currency)}
@@ -177,12 +188,12 @@ export default async function CreativeProfilePage({ params }: { params: Promise<
           </aside>
         </div>
       </Container>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-silver bg-white p-3 lg:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-silver bg-white/95 p-3 backdrop-blur-sm md:bottom-0 lg:hidden">
         <div className="flex gap-2">
-          <Button href={`#packages`} className="flex-1">
-            Request Booking
+          <Button href={session ? "#book" : loginNext} className="min-h-12 flex-1">
+            Request a booking
           </Button>
-          <Button href={`/login?next=/creatives/${creative.slug}`} variant="secondary" className="flex-1">
+          <Button href={session ? "#book" : loginNext} variant="secondary" className="min-h-12 flex-1">
             Message
           </Button>
         </div>
@@ -190,4 +201,3 @@ export default async function CreativeProfilePage({ params }: { params: Promise<
     </PublicShell>
   );
 }
-

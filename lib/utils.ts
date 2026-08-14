@@ -1,24 +1,17 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { formatMoney as formatMarketMoney, formatDate as formatMarketDate } from "@/lib/config/market";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatMoney(amountMinor: number, currency = "GBP") {
-  return new Intl.NumberFormat("en-GB", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(amountMinor / 100);
+export function formatMoney(amountMinor: number, currency?: string) {
+  return formatMarketMoney(amountMinor, currency);
 }
 
 export function formatDate(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(iso));
+  return formatMarketDate(iso);
 }
 
 export function initials(name: string) {

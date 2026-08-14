@@ -1,6 +1,6 @@
 import { savePackageAction } from "@/lib/actions/creative";
-import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { readSession } from "@/lib/auth/session";
 import { getCreativeByUserId } from "@/lib/db/queries";
 import { getState } from "@/lib/db/store";
@@ -31,8 +31,8 @@ export default async function PackagesPage() {
         <Field label="Name">
           <Input name="name" required placeholder="Signature" />
         </Field>
-        <Field label="Price (£)">
-          <Input name="price" type="number" required />
+        <Field label="Price (whole EGP)">
+          <Input name="price" type="number" min={1} step={1} required placeholder="2500" />
         </Field>
         <Field label="Duration (minutes)">
           <Input name="durationMinutes" type="number" defaultValue={180} />
@@ -43,7 +43,7 @@ export default async function PackagesPage() {
         <Field label="Inclusions (one per line)">
           <Textarea name="inclusions" />
         </Field>
-        <Button type="submit">Save package</Button>
+        <SubmitButton>Save package</SubmitButton>
       </form>
     </div>
   );

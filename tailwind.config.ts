@@ -40,6 +40,9 @@ const config: Config = {
       boxShadow: {
         hairline: "0 1px 0 rgba(11, 31, 58, 0.06)",
       },
+      minHeight: {
+        touch: "44px",
+      },
     },
   },
   plugins: [],

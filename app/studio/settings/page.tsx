@@ -1,6 +1,4 @@
-import { updateSettingsAction } from "@/lib/auth/actions";
-import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
+import { SettingsForm } from "@/components/auth/settings-form";
 import { readSession } from "@/lib/auth/session";
 
 export const metadata = { title: "Settings" };
@@ -11,15 +9,8 @@ export default async function SettingsPage() {
   return (
     <div>
       <h1 className="font-display text-4xl text-navy">Settings</h1>
-      <form action={updateSettingsAction} className="mt-8 max-w-md space-y-4">
-        <Field label="Name">
-          <Input name="fullName" defaultValue={user.fullName} required />
-        </Field>
-        <Field label="Email">
-          <Input name="email" type="email" defaultValue={user.email} required />
-        </Field>
-        <Button type="submit">Save</Button>
-      </form>
+      <p className="mt-2 text-slate">These details appear on bookings and messages.</p>
+      <SettingsForm fullName={user.fullName} email={user.email} />
     </div>
   );
 }
